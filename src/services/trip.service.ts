@@ -1,5 +1,6 @@
 // Trip service for CRUD operations on trips.
 import axios from "axios";
+import { getAuthToken } from "./auth.service";
 
 const API_URL = "http://localhost:3001/api/trips"; // API URL for trips service
 
@@ -28,19 +29,23 @@ export interface Trip {
 }
 
 export const addTrip = async (newTrip: Trip) => {
-  // Add trip function
-  return axios.post(`${API_URL}/add`, newTrip); // Send add trip request to API
+  const token = getAuthToken();
+  return axios.post(`${API_URL}/add`, newTrip, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
 };
 
 interface SeatStatusUpdate {
   tripId: string;
-  seatNumber: number;
-  status: string;
+  seatIndex: number;
+  isOccupied: boolean;
 }
 
 export const updateSeatStatus = async (updateData: SeatStatusUpdate) => {
-  // Update seat status function
-  return axios.post(`${API_URL}/updateSeatStatus`, updateData); // Send update seat status request to API
+  const token = getAuthToken();
+  return axios.post(`${API_URL}/updateSeatStatus`, updateData, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
 };
 
 export const getTripById = async (tripId: string) => {

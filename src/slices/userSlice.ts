@@ -1,26 +1,37 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
+export interface SanitizedUser {
+  id: string;
+  email?: string;
+  ad?: string;
+  soyad?: string;
+  gender: string;
+  dob?: string;
+  role?: string;
+}
+
 interface UserState {
-  // Define a type for the slice state
-  user: { id: string; gender: string } | null;
+  user: SanitizedUser | null;
 }
 
 const initialState: UserState = {
-  // Define the initial state using that type
   user: null,
 };
 
-// userSlice for storing user information
+// userSlice for storing sanitized user information
 export const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    setUser: (state, action: PayloadAction<{ id: string; gender: string }>) => {
+    setUser: (state, action: PayloadAction<SanitizedUser | null>) => {
       state.user = action.payload;
+    },
+    clearUser: (state) => {
+      state.user = null;
     },
   },
 });
 
-export const { setUser } = userSlice.actions;
+export const { setUser, clearUser } = userSlice.actions;
 
 export default userSlice.reducer;

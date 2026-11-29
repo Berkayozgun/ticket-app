@@ -1,8 +1,22 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import type { RootState } from "../store";
+import { clearUser } from "../slices/userSlice";
+import AuthService from "../services/auth.service";
 import "../styles/Header.css";
 
 // Header component
 export default function Header() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.user.user);
+
+  const handleLogout = () => {
+    AuthService.logout();
+    dispatch(clearUser());
+    navigate("/login");
+  };
+
   return (
     <div className="custom-header">
       {/* Brand section */}
@@ -12,43 +26,52 @@ export default function Header() {
 
       {/* Navigation links */}
       <div className="link-container">
-        {/* Home link */}
         <Link to="/" className="nav-link active">
           Anasayfa
         </Link>
 
-        {/* About Us link */}
         <Link to="#" className="nav-link active">
           Hakkımızda
         </Link>
 
-        {/* Contact link */}
         <Link to="#" className="nav-link active">
           İletişim
         </Link>
 
-        {/* FAQ link */}
         <Link to="#" className="nav-link active">
           S.S.S.
         </Link>
 
-        {/* Inquiry link */}
         <Link to="/inquiry" className="nav-link active">
           Seferler
         </Link>
       </div>
 
-      {/* Authentication links */}
+      {/* Authentication links / session controls */}
       <div>
-        {/* Login link */}
-        <Link to="/login" className="nav-link-login">
-          Giriş
-        </Link>
+        {user ? (
+          <>
+            <span className="nav-link">{user.ad || user.email}</span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="nav-link-register"
+              style={{ border: "none", cursor: "pointer" }}
+            >
+              Çıkış Yap
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="nav-link-login">
+              Giriş
+            </Link>
 
-        {/* Register link */}
-        <Link to="/register" className="nav-link-register">
-          Kayıt
-        </Link>
+            <Link to="/register" className="nav-link-register">
+              Kayıt
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );

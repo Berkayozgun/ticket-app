@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch} from "react-redux";
-import { setUser } from "../slices/userSlice";
+import { setUser, clearUser } from "../slices/userSlice";
 import "../styles/LoginPage.css";
 import AuthService from "../services/auth.service";
 import Layout from "../components/Layout";
@@ -20,18 +20,16 @@ const LoginPage: React.FC = () => {
     try {
       // Call login service with email and password
       const loginResponse = await AuthService.login(email, password);
-      console.log("Response : ", loginResponse);
 
-      // Check if login is successful
-      if (loginResponse.success) {
-        const userResponse = await AuthService.getUser(email);
-        console.log("User Response data: ", userResponse);
-        dispatch(setUser(userResponse));
+      // Check if login is successful and store sanitized user from login response
+      if (loginResponse.success && loginResponse.user) {
+        dispatch(setUser(loginResponse.user));
         alert("Giriş başarılı.");
         navigate("/");
       }
     } catch (error: unknown) {
-      // Handle login failure
+      // Handle login failure without leaving a previous user's session active
+      dispatch(clearUser());
       console.error("Login Failed:", (error as Error).message);
       alert("Giriş başarısız. Lütfen bilgilerinizi kontrol edin.");
       navigate("/login");
